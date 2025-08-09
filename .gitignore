@@ -4,5 +4,7 @@ asilo.php
 *.iml
 .idea
 venvAsilo
+.venv
 *.env
 __pycache__
+.vercel

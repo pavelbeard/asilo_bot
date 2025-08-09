@@ -46,11 +46,11 @@ def get_full_information(options: BeautifulSoup):
             options = {}
             province = ""
             try:
-                attrs = tr.find("th").attrs
-                options.update({
-                    str(tr.find_all("td")[0].text).lower().strip().replace(" ", "_"): check_a_tags(tr)
-                })
-                province = tr.find("th").text
+                if len(tr.find_all("td")) > 0:
+                    options.update({
+                        str(tr.find_all("td")[0].text).lower().strip().replace(" ", "_"): check_a_tags(tr)
+                    })
+                    province = tr.find("th").text
             except AttributeError:
                 options.update({
                     str(tr.find_all("td")[0].text).lower().strip().replace(" ", "_"): check_a_tags(tr)
