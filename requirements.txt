@@ -6,3 +6,4 @@ requests>=2.32.4
 soupsieve>=2.7
 cachetools>=6.1.0
 fastapi[standard]>=0.116.1
+python-dotenv

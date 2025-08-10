@@ -1,4 +1,5 @@
 import re
+from concurrent.futures import ThreadPoolExecutor
 
 from aiogram import Router, filters, types
 from aiogram.enums import ParseMode
@@ -71,11 +72,14 @@ class ProvinceMapper(object):
     ZARAGOZA = "/icpplus/citar?p=50&locale=es"
 
 
+_executor = ThreadPoolExecutor(max_workers=3)
+
+
 async def get_cached_data():
     cached_data = cache.get("cached_data")
     if cached_data is None:
-        options = get_asylum_options(test=False)
-        raw_data = get_full_information(options=options)
+        options = await get_asylum_options()
+        raw_data = get_full_information(options)
         cache["cached_data"] = raw_data
         return raw_data
     else:
@@ -165,7 +169,7 @@ async def list_of_provinces(callback_query: types.CallbackQuery):
                             if province
                             else None
                         )
-                        
+
                         print(f"Province URL: {province_url}")  # Debugging line
 
                         markup_item = f"<b>{key.capitalize().replace('_', ' ')}:</b> <a href='{province_url}'>Открыть сайт extranjeria</a>\n"

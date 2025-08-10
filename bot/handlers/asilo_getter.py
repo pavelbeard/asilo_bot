@@ -1,10 +1,11 @@
+import asyncio
 import json
 
-import requests as req
+import aiohttp
 from bs4 import BeautifulSoup
 
 
-def get_asylum_options(test: bool) -> BeautifulSoup:
+async def get_asylum_options(test: bool = False) -> BeautifulSoup:
     headers = {
         "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.2.1 Safari/605.1.15",
         "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.",
@@ -16,7 +17,14 @@ def get_asylum_options(test: bool) -> BeautifulSoup:
             asilo = file.read()
 
     else:
-        asilo = req.get(url=url, headers=headers).text
+        async with aiohttp.ClientSession() as req:
+            async with req.get(url=url, headers=headers) as response:
+                if response.status != 200:
+                    raise Exception(f"Failed to fetch data: {response.status}")
+                if response.content_type != "text/html":
+                    raise Exception(f"Unexpected content type: {response.content_type}")
+                # Read the response text
+                asilo = await response.text()
 
     soup = BeautifulSoup(asilo, "lxml")
 
@@ -41,25 +49,31 @@ def get_full_information(options: BeautifulSoup):
     tbodys = options.find_all("tbody")
     province_list = []
     for trs in tbodys:
-
         for tr in trs.find_all("tr"):
             options = {}
             province = ""
             try:
                 if len(tr.find_all("td")) > 0:
-                    options.update({
-                        str(tr.find_all("td")[0].text).lower().strip().replace(" ", "_"): check_a_tags(tr)
-                    })
+                    options.update(
+                        {
+                            str(tr.find_all("td")[0].text)
+                            .lower()
+                            .strip()
+                            .replace(" ", "_"): check_a_tags(tr)
+                        }
+                    )
                     province = tr.find("th").text
             except AttributeError:
-                options.update({
-                    str(tr.find_all("td")[0].text).lower().strip().replace(" ", "_"): check_a_tags(tr)
-                })
+                options.update(
+                    {
+                        str(tr.find_all("td")[0].text)
+                        .lower()
+                        .strip()
+                        .replace(" ", "_"): check_a_tags(tr)
+                    }
+                )
 
-            province_list.append({
-                "province": province,
-                "options": options
-            })
+            province_list.append({"province": province, "options": options})
 
     new_data = []
     for item in province_list:
@@ -72,11 +86,11 @@ def get_full_information(options: BeautifulSoup):
     return new_data
 
 
-def main():
-    options = get_asylum_options(test=True)
+async def main():
+    options = await get_asylum_options(test=True)
     test = get_full_information(options=options)
     print(json.dumps(test, indent=4, ensure_ascii=False))
 
 
-if __name__ == '__main__':
-    main()
+if __name__ == "__main__":
+    asyncio.run(main())

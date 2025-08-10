@@ -8,3 +8,4 @@ venvAsilo
 *.env
 __pycache__
 .vercel
+.env*.local
